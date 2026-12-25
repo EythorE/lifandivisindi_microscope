@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microscope Lab</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>🔬 Microscope Lab</h1>
+  <div id="status"><span class="dot"></span><span id="status-text">Connecting…</span></div>
+  <nav>
+    <button class="tab active" data-view="lab">Lab</button>
+    <button class="tab" data-view="gallery">Gallery</button>
+  </nav>
+</header>
+
+<main id="lab" class="view active">
+  <section class="stage-wrap">
+    <div id="stage">
+      <img id="live" alt="Live microscope picture">
+      <canvas id="still" width="1280" height="720" hidden></canvas>
+      <canvas id="overlay" width="1280" height="720"></canvas>
+      <div id="no-signal" hidden>
+        <p>No picture from the microscope.</p>
+        <p class="small">Is it switched on, and is this computer joined to its WiFi?</p>
+      </div>
+      <div id="frozen-badge" hidden>❄ FROZEN</div>
+    </div>
+    <div class="stage-bar">
+      <button id="freeze" title="Freeze the picture to measure it (F)">❄ Freeze</button>
+      <button id="snap" class="primary" title="Save picture and measurements (S)">📷 Save snapshot</button>
+      <input id="note" placeholder="Note for the snapshot, e.g. 'salt crystal, 2nd day'">
+      <span id="toast"></span>
+    </div>
+  </section>
+
+  <aside>
+    <div class="panel">
+      <h2>Tools</h2>
+      <div id="tools">
+        <button data-tool="line" class="active" title="Click two points (1)">📏 Length</button>
+        <button data-tool="angle" title="Click three points, middle one is the corner (2)">📐 Angle</button>
+        <button data-tool="circle" title="Click one edge, then the opposite edge (3)">⭕ Circle</button>
+        <button data-tool="area" title="Click around the shape, click first point or double-click to finish (4)">⬠ Area</button>
+        <button data-tool="count" title="Click each thing to count it (5)">🔢 Count</button>
+        <button data-tool="color" title="Click a spot to read its colour (6)">🎨 Colour</button>
+      </div>
+      <p id="hint" class="small"></p>
+    </div>
+
+    <div class="panel">
+      <h2>Scale</h2>
+      <div class="row">
+        <select id="cal-select"></select>
+        <button id="cal-del" title="Delete this scale">🗑</button>
+      </div>
+      <div class="row">
+        <button id="grid-start" class="primary" style="flex:1">🎯 Auto scale…</button>
+        <button id="cal-start" style="flex:1">📏 Draw on ruler…</button>
+      </div>
+      <div id="grid-form" hidden>
+        <p class="small">Point the microscope at the grid (or a row of ruler marks) and keep it still. It is measured live; straighten the card with the tilt gauge on the picture. Then enter the distance from one line to the next:</p>
+        <div class="row">
+          <input id="grid-len" type="number" min="0" step="any" value="0.1">
+          <select id="grid-unit"><option value="1">mm</option><option value="0.001">µm</option></select>
+        </div>
+        <input id="grid-name" placeholder="Name, e.g. 'Focus near' or 'Max zoom'">
+        <p id="grid-result" class="small"></p>
+        <div class="row">
+          <button id="grid-save" class="primary" disabled>Save scale</button>
+          <button id="grid-cancel">Cancel</button>
+          <button id="grid-auto" hidden title="Forget the box and search the whole picture">Auto area</button>
+        </div>
+      </div>
+      <div id="cal-form" hidden>
+        <p class="small">Put a ruler under the microscope, freeze, and draw a line along a known distance. Then fill in:</p>
+        <div class="row">
+          <input id="cal-len" type="number" min="0" step="any" value="1">
+          <select id="cal-unit"><option value="1">mm</option><option value="0.001">µm</option></select>
+        </div>
+        <input id="cal-name" placeholder="Name, e.g. 'Low zoom' or '200×'">
+        <div class="row">
+          <button id="cal-save" class="primary">Save scale</button>
+          <button id="cal-cancel">Cancel</button>
+        </div>
+        <p id="cal-px" class="small"></p>
+      </div>
+    </div>
+
+    <div class="panel grow">
+      <h2>Measurements <span class="actions"><button id="csv" title="Download as CSV">⬇ CSV</button><button id="clear">Clear</button></span></h2>
+      <ol id="mlist"></ol>
+    </div>
+
+    <div class="panel">
+      <h2>Time-lapse</h2>
+      <div class="row">
+        <label>Every <input id="tl-int" type="number" min="0.2" step="any" value="10"> s</label>
+        <label>Stop after <input id="tl-max" type="number" min="0" step="1" value="0"> pics</label>
+      </div>
+      <p class="small">0 pics = keep going until you press Stop. The microscope must stay on and still.</p>
+      <button id="tl-btn" class="wide">▶ Start time-lapse</button>
+      <p id="tl-status" class="small"></p>
+    </div>
+  </aside>
+</main>
+
+<main id="gallery" class="view">
+  <div id="gallery-grid"></div>
+  <p id="gallery-empty" class="small" hidden>No snapshots yet. Use “Save snapshot” in the Lab.</p>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
