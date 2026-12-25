@@ -2,34 +2,31 @@
 
 Use the Lifandi Vísindi **WTM-W1** WiFi microscope (the one with the "Molnt" phone app)
 on a computer: live picture, snapshots, time-lapse, and measuring tools (length, angle,
-circle, area, count, colour). Works on **Windows, macOS and Linux**. You only need Python.
+circle, area, count, colour). Works on **Windows, macOS and Linux**.
 
-## 1. Install (once)
+**[Download Microscope Lab](https://eythore.github.io/lifandivisindi_microscope/)** for Windows, Mac or Linux.
 
-1. Install **Python 3.10 or newer** from [python.org](https://www.python.org/downloads/)
-   (on Windows, tick **"Add Python to PATH"**). Linux usually has it already.
-2. Download this project: green **Code** button → **Download ZIP**, then unzip it.
-3. *Optional:* install [ffmpeg](https://ffmpeg.org/download.html) if you want time-lapse videos.
-
-## 2. Start it
+## Start it
 
 1. Switch the microscope on.
-2. On the computer, join the WiFi network named **WTM-W1-…** (it has no password).
-3. Open a terminal in the project folder and run:
+2. Join your computer to the WiFi named **WTM-W1-…** (it has no password).
+3. Open Microscope Lab. The microscope page opens in your browser.
 
-   | Windows | macOS / Linux |
-   |---|---|
-   | `py server.py` | `python3 server.py` |
+**The first time:**
+- **Windows:** "Windows protected your PC" → *More info* → *Run anyway*.
+  When asked about network access, tick **Public networks** and click **Allow**.
+- **Mac:** unzip it, move it to Applications, then **right-click → Open → Open**.
+  Click **Allow** for incoming connections.
+- **Linux:** make the file runnable (right-click → Properties → *Allow executing*), then double-click it.
 
-   (Windows: open the folder, type `cmd` in the address bar, press Enter.
-   macOS: right-click the folder → *New Terminal at Folder*.)
-4. Open **http://localhost:8080** in your browser.
+Your pictures are saved in **Pictures → Microscope Lab**.
 
-If your computer asks whether to allow Python on the network, click **Allow**.
-On Windows, tick **Public networks** too, because the microscope WiFi counts as public.
-Stop the program with **Ctrl+C**.
+**Without the download:** install [Python 3.10+](https://www.python.org/downloads/), download this
+project (**Code → Download ZIP**), then run `py app.py` (Windows) or `python3 app.py` (Mac/Linux; on Linux you may need the `python3-tk` package)
+in the folder. `server.py` does the same without the window, and saves pictures in the project folder.
+Install [ffmpeg](https://ffmpeg.org/download.html) too if you want time-lapse videos.
 
-## 3. Use it
+## Use it
 
 - **Freeze** (F) the picture, then measure. **Save snapshot** (S) saves the picture,
   a copy with your measurements drawn on it, and the numbers.
@@ -56,6 +53,9 @@ Undo with `./install.sh --remove`. Needs NetworkManager and systemd (Ubuntu, Fed
 - **"Cannot open UDP port 10900":** Microscope Lab is already running in another window.
 
 ## For tinkerers
+
+To publish a new version of the downloads, push a tag: `git tag v1.0.1 && git push origin v1.0.1`.
+GitHub builds the three apps (`.github/workflows/release.yml`) and attaches them to a release.
 
 `scope.py` talks to the microscope and only uses the Python standard library.
 `microscope.py` is a small desktop viewer, which needs `pip install pillow`.

@@ -17,6 +17,7 @@ import re
 import shutil
 import socket
 import subprocess
+import sys
 import threading
 import time
 from http import HTTPStatus
@@ -26,9 +27,16 @@ from urllib.parse import unquote, urlparse
 from scope import Microscope
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-WEB_DIR = os.path.join(ROOT, "web")
-CAPTURES = os.path.join(ROOT, "captures")
-DATA_DIR = os.path.join(ROOT, "data")
+if getattr(sys, "frozen", False):
+    # Packaged app: the web files are bundled, saved files go in the user's Pictures folder.
+    WEB_DIR = os.path.join(sys._MEIPASS, "web")
+    _pics = os.path.join(os.path.expanduser("~"), "Pictures")
+    USER_DIR = os.path.join(_pics if os.path.isdir(_pics) else os.path.expanduser("~"), "Microscope Lab")
+else:
+    WEB_DIR = os.path.join(ROOT, "web")
+    USER_DIR = ROOT
+CAPTURES = os.path.join(USER_DIR, "captures")
+DATA_DIR = os.path.join(USER_DIR, "data")
 CALIB_FILE = os.path.join(DATA_DIR, "calibrations.json")
 SAFE_NAME = re.compile(r"^[A-Za-z0-9._-]+$")
 
@@ -390,36 +398,51 @@ def wifi_watchdog():
                 pass
 
 
-def main():
+def start(host="0.0.0.0", port=8080):
+    """Start the microscope reader and web server in background threads; returns the server."""
     global scope
+    os.makedirs(CAPTURES, exist_ok=True)
+    os.makedirs(DATA_DIR, exist_ok=True)
+    httpd = ThreadingHTTPServer((host, port), Handler)  # fails first if the port is taken
+    httpd.daemon_threads = True
+    try:
+        scope = Microscope()
+    except OSError as e:
+        httpd.server_close()
+        raise OSError(f"Cannot open UDP port 10900 ({e}). Is Microscope Lab already running?") from e
+    scope.start()
+    threading.Thread(target=wifi_watchdog, daemon=True, name="wifi-watchdog").start()
+    threading.Thread(target=httpd.serve_forever, daemon=True, name="http").start()
+    return httpd
+
+
+def shutdown(httpd):
+    timelapse.stop()
+    scope.stop()
+    httpd.shutdown()
+    scope.join(timeout=1)
+
+
+def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--host", default="0.0.0.0", help="address to listen on (default: all)")
     ap.add_argument("--port", type=int, default=8080)
     args = ap.parse_args()
-
-    os.makedirs(CAPTURES, exist_ok=True)
-    os.makedirs(DATA_DIR, exist_ok=True)
     try:
-        scope = Microscope()
+        httpd = start(args.host, args.port)
     except OSError as e:
-        raise SystemExit(f"Cannot open UDP port 10900 ({e}). Is microscope.py or another server running?")
-    scope.start()
-    threading.Thread(target=wifi_watchdog, daemon=True, name="wifi-watchdog").start()
-
-    httpd = ThreadingHTTPServer((args.host, args.port), Handler)
-    httpd.daemon_threads = True
+        raise SystemExit(str(e))
     print("Microscope Lab is running. Open one of:", flush=True)
     print(f"  http://localhost:{args.port}")
     for ip in lan_ips():
         print(f"  http://{ip}:{args.port}", flush=True)
     try:
-        httpd.serve_forever()
+        while True:
+            time.sleep(3600)
     except KeyboardInterrupt:
         pass
     finally:
-        timelapse.stop()
-        scope.stop()
-        scope.join(timeout=1)
+        shutdown(httpd)
 
 
 if __name__ == "__main__":

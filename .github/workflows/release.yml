@@ -1,0 +1,73 @@
+# Builds the Microscope Lab app for Windows, macOS and Linux.
+# Push a tag like v1.0.0 to publish a release with all three downloads:
+#   git tag v1.0.0 && git push origin v1.0.0
+name: Build app
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            file: MicroscopeLab-Windows.exe
+          - os: macos-latest
+            file: MicroscopeLab-Mac.zip
+          - os: ubuntu-22.04   # older glibc, so the Linux build runs on more distros
+            file: MicroscopeLab-Linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller
+
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          pyinstaller --noconfirm --onefile --windowed --name MicroscopeLab --add-data "web:web" app.py
+          move dist\MicroscopeLab.exe ${{ matrix.file }}
+
+      - name: Build (macOS, Intel + Apple Silicon)
+        if: runner.os == 'macOS'
+        run: |
+          pyinstaller --noconfirm --windowed --target-arch universal2 --name "Microscope Lab" \
+            --osx-bundle-identifier io.github.eythore.microscopelab --add-data "web:web" app.py
+          ditto -c -k --keepParent "dist/Microscope Lab.app" ${{ matrix.file }}
+
+      - name: Build (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          pyinstaller --noconfirm --onefile --windowed --name MicroscopeLab --add-data "web:web" app.py
+          mv dist/MicroscopeLab ${{ matrix.file }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.file }}
+          path: ${{ matrix.file }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          chmod +x MicroscopeLab-Linux
+          gh release create "${{ github.ref_name }}" --repo "${{ github.repository }}" \
+            --title "Microscope Lab ${{ github.ref_name }}" --generate-notes \
+            MicroscopeLab-Windows.exe MicroscopeLab-Mac.zip MicroscopeLab-Linux

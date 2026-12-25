@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microscope Lab</title>
+<style>
+  :root { --ink:#1d2327; --muted:#5b6670; --line:#e3e6e8; --accent:#0b6bcb; --bg:#f7f8f9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:720px; margin:0 auto; padding:56px 24px 72px; }
+  h1 { font-size:40px; line-height:1.1; margin:0 0 12px; letter-spacing:-.02em; }
+  .lead { font-size:20px; color:var(--muted); margin:0 0 32px; }
+  .dl { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-weight:600;
+        padding:14px 26px; border-radius:10px; font-size:19px; }
+  .dl:hover { filter:brightness(1.1); }
+  .others { margin:12px 0 0; color:var(--muted); font-size:15px; }
+  .others a { color:var(--accent); }
+  section { background:#fff; border:1px solid var(--line); border-radius:12px; padding:24px 28px; margin-top:32px; }
+  h2 { font-size:20px; margin:0 0 12px; }
+  ol { margin:0; padding-left:22px; } li { margin:6px 0; }
+  .tip { color:var(--muted); font-size:15px; margin:14px 0 0; }
+  code { background:#eef1f3; padding:1px 6px; border-radius:5px; font-size:15px; }
+  .os { display:none; } body[data-os="win"] .win, body[data-os="mac"] .mac, body[data-os="linux"] .linux { display:block; }
+  footer { margin-top:40px; color:var(--muted); font-size:14px; }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Microscope Lab</h1>
+  <p class="lead">Use the Lifandi Vísindi WTM-W1 WiFi microscope on your computer: live picture,
+    snapshots, time-lapse videos, and tools to measure length, angles and areas.</p>
+
+  <a class="dl" id="dl" href="https://github.com/EythorE/lifandivisindi_microscope/releases/latest">Download</a>
+  <p class="others">Also for
+    <a href="https://github.com/EythorE/lifandivisindi_microscope/releases/latest/download/MicroscopeLab-Windows.exe">Windows</a> ·
+    <a href="https://github.com/EythorE/lifandivisindi_microscope/releases/latest/download/MicroscopeLab-Mac.zip">Mac</a> ·
+    <a href="https://github.com/EythorE/lifandivisindi_microscope/releases/latest/download/MicroscopeLab-Linux">Linux</a></p>
+
+  <section>
+    <h2>How to use it</h2>
+    <ol>
+      <li>Switch the microscope on.</li>
+      <li>Join your computer to the WiFi named <b>WTM-W1-…</b> (no password).</li>
+      <li>Open Microscope Lab. The microscope page opens in your browser.</li>
+    </ol>
+    <div class="os win"><p class="tip"><b>First time on Windows:</b> if you see "Windows protected your PC",
+      click <i>More info</i> → <i>Run anyway</i>. When asked about network access, tick <i>Public networks</i> and click <i>Allow</i>.</p></div>
+    <div class="os mac"><p class="tip"><b>First time on Mac:</b> unzip, drag <i>Microscope Lab</i> to Applications,
+      then <b>right-click</b> it → <i>Open</i> → <i>Open</i>. When asked about incoming connections, click <i>Allow</i>.</p></div>
+    <div class="os linux"><p class="tip"><b>First time on Linux:</b> make the file runnable
+      (right-click → Properties → <i>Allow executing</i>, or <code>chmod +x MicroscopeLab-Linux</code>), then double-click it.</p></div>
+    <p class="tip">Your pictures are saved in <b>Pictures → Microscope Lab</b>.
+      Close the phone app first, because only one program can use the microscope at a time.</p>
+  </section>
+
+  <section>
+    <h2>What you can do</h2>
+    <ol>
+      <li><b>Freeze</b> the picture and <b>save snapshots</b> with your measurements drawn on them.</li>
+      <li><b>Measure in millimetres</b> after setting the scale once with a ruler.</li>
+      <li>Measure <b>length, angles, circles and areas</b>, <b>count</b> things, and pick <b>colours</b>.</li>
+      <li>Make <b>time-lapse</b> videos of crystals growing, mould spreading or seeds sprouting.</li>
+    </ol>
+  </section>
+
+  <footer>Free and open source ·
+    <a href="https://github.com/EythorE/lifandivisindi_microscope">Source code and instructions on GitHub</a></footer>
+</main>
+<script>
+  const ua = navigator.userAgent, base = "https://github.com/EythorE/lifandivisindi_microscope/releases/latest/download/";
+  const os = /Windows/.test(ua) ? "win" : /Mac/.test(ua) && !/iPhone|iPad/.test(ua) ? "mac"
+           : /Linux/.test(ua) && !/Android/.test(ua) ? "linux" : "";
+  const files = { win: ["MicroscopeLab-Windows.exe", "Windows"], mac: ["MicroscopeLab-Mac.zip", "Mac"], linux: ["MicroscopeLab-Linux", "Linux"] };
+  if (os) {
+    document.body.dataset.os = os;
+    const a = document.getElementById("dl");
+    a.href = base + files[os][0];
+    a.textContent = "Download for " + files[os][1];
+  } else {
+    document.body.dataset.os = "win";
+  }
+</script>
+</body>
+</html>
