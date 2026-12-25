@@ -38,13 +38,12 @@ Install [ffmpeg](https://ffmpeg.org/download.html) too if you want time-lapse vi
   Try growing crystals, mould, or sprouting seeds.
 - **Gallery** shows everything you saved (in the `captures` folder).
 
-## Linux extra: keep your normal WiFi at the same time
+## Linux: keep your home WiFi at the same time
 
-If your WiFi card supports two connections (most do), run `./install.sh` once.
-The computer then joins the microscope automatically while it stays on your home WiFi,
-and Microscope Lab starts when you log in. Other phones and computers at home can then open
-`http://<this computer's IP>:8080` (the address is printed when the server starts).
-Undo with `./install.sh --remove`. Needs NetworkManager and systemd (Ubuntu, Fedora, Mint…).
+Normally the computer leaves your home WiFi while it is on the microscope's WiFi.
+On Linux, the Microscope Lab window has a button **Join microscope and keep home WiFi**,
+which asks for your password and connects to both. Nothing is installed: it lasts until
+you restart the computer. (Most WiFi cards can do this; if yours can't, the button says so.)
 
 ## Troubleshooting
 

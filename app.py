@@ -7,10 +7,12 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import tkinter as tk
 import urllib.request
 import webbrowser
 
+import linux_wifi
 import server
 
 PORTS = range(8080, 8090)
@@ -75,6 +77,24 @@ def main():
     if others:
         tk.Label(frame, text="Other devices at home can open:\n" + "\n".join(others),
                  justify="left", fg="#555").pack(anchor="w", pady=(0, 10))
+    wifi_row = tk.Frame(frame)
+    wifi_msg = tk.Label(wifi_row, text="", justify="left", wraplength=320, fg="#555")
+    wifi_btn = tk.Button(wifi_row, text="Join microscope and keep home WiFi")
+    wifi_btn.pack(anchor="w")
+    wifi_msg.pack(anchor="w", pady=(4, 0))
+    busy = threading.Event()
+
+    def join_wifi():
+        busy.set()
+        wifi_btn.config(state="disabled")
+        wifi_msg.config(text="Connecting… (asks for your password)")
+
+        def work():
+            msg = linux_wifi.connect()
+            root.after(0, lambda: (wifi_msg.config(text=msg), wifi_btn.config(state="normal"), busy.clear()))
+        threading.Thread(target=work, daemon=True).start()
+
+    wifi_btn.config(command=join_wifi)
     buttons = tk.Frame(frame)
     buttons.pack(fill="x", pady=(6, 0))
     tk.Button(buttons, text="Open microscope", command=lambda: webbrowser.open(url)).pack(side="left")
@@ -87,6 +107,11 @@ def main():
         else:
             status.config(text="● Microscope not found.\nSwitch it on and join this computer to the "
                                "WiFi named WTM-W1-… (no password).", fg="#b35900")
+        show_wifi = linux_wifi.available() and (busy.is_set() or not server.scope.connected)
+        if show_wifi and not wifi_row.winfo_manager():
+            wifi_row.pack(anchor="w", pady=(0, 10), before=buttons)
+        elif not show_wifi and wifi_row.winfo_manager():
+            wifi_row.pack_forget()
         root.after(1000, refresh)
 
     refresh()
