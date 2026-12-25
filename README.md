@@ -17,7 +17,8 @@ circle, area, count, colour). Works on **Windows, macOS and Linux**.
   When asked about network access, tick **Public networks** and click **Allow**.
 - **Mac:** unzip it, move it to Applications, then **right-click → Open → Open**.
   Click **Allow** for incoming connections.
-- **Linux:** make the file runnable (right-click → Properties → *Allow executing*), then double-click it.
+- **Linux:** double-click the download, click *Extract*, then double-click *MicroscopeLab* (choose *Execute* if asked).
+  Use the *Linux (Raspberry Pi)* download on a Raspberry Pi.
 
 Your pictures are saved in **Pictures → Microscope Lab**.
 

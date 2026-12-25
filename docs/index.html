@@ -36,7 +36,8 @@
   <p class="others">Also for
     <a href="https://github.com/EythorE/lifandivisindi_microscope/releases/latest/download/MicroscopeLab-Windows.exe">Windows</a> ·
     <a href="https://github.com/EythorE/lifandivisindi_microscope/releases/latest/download/MicroscopeLab-Mac.zip">Mac</a> ·
-    <a href="https://github.com/EythorE/lifandivisindi_microscope/releases/latest/download/MicroscopeLab-Linux">Linux</a></p>
+    <a href="https://github.com/EythorE/lifandivisindi_microscope/releases/latest/download/MicroscopeLab-Linux.tar.gz">Linux (PC)</a> ·
+    <a href="https://github.com/EythorE/lifandivisindi_microscope/releases/latest/download/MicroscopeLab-Linux-ARM.tar.gz">Linux (Raspberry Pi)</a></p>
 
   <section>
     <h2>How to use it</h2>
@@ -49,8 +50,9 @@
       click <i>More info</i> → <i>Run anyway</i>. When asked about network access, tick <i>Public networks</i> and click <i>Allow</i>.</p></div>
     <div class="os mac"><p class="tip"><b>First time on Mac:</b> unzip, drag <i>Microscope Lab</i> to Applications,
       then <b>right-click</b> it → <i>Open</i> → <i>Open</i>. When asked about incoming connections, click <i>Allow</i>.</p></div>
-    <div class="os linux"><p class="tip"><b>First time on Linux:</b> make the file runnable
-      (right-click → Properties → <i>Allow executing</i>, or <code>chmod +x MicroscopeLab-Linux</code>), then double-click it.</p></div>
+    <div class="os linux"><p class="tip"><b>First time on Linux:</b> double-click the download to open it,
+      click <i>Extract</i>, then double-click <i>MicroscopeLab</i>. If asked, choose <i>Execute</i>.
+      It can take a few seconds to start.</p></div>
     <p class="tip">Your pictures are saved in <b>Pictures → Microscope Lab</b>.
       Close the phone app first, because only one program can use the microscope at a time.</p>
   </section>
@@ -72,14 +74,20 @@
   const ua = navigator.userAgent, base = "https://github.com/EythorE/lifandivisindi_microscope/releases/latest/download/";
   const os = /Windows/.test(ua) ? "win" : /Mac/.test(ua) && !/iPhone|iPad/.test(ua) ? "mac"
            : /Linux/.test(ua) && !/Android/.test(ua) ? "linux" : "";
-  const files = { win: ["MicroscopeLab-Windows.exe", "Windows"], mac: ["MicroscopeLab-Mac.zip", "Mac"], linux: ["MicroscopeLab-Linux", "Linux"] };
-  if (os) {
-    document.body.dataset.os = os;
-    const a = document.getElementById("dl");
-    a.href = base + files[os][0];
-    a.textContent = "Download for " + files[os][1];
-  } else {
-    document.body.dataset.os = "win";
+  const files = { win: ["MicroscopeLab-Windows.exe", "Windows"], mac: ["MicroscopeLab-Mac.zip", "Mac"],
+                  linux: ["MicroscopeLab-Linux.tar.gz", "Linux"], arm: ["MicroscopeLab-Linux-ARM.tar.gz", "Raspberry Pi"] };
+  const a = document.getElementById("dl");
+  function pick(key) { a.href = base + files[key][0]; a.textContent = "Download for " + files[key][1]; }
+  document.body.dataset.os = os || "win";
+  if (os === "linux") {
+    pick(/aarch64|arm/i.test(ua) ? "arm" : "linux");
+    // Chromium may hide the processor type in the user agent; ask for it if we can
+    if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+      navigator.userAgentData.getHighEntropyValues(["architecture"])
+        .then(v => { if (v.architecture) pick(v.architecture === "arm" ? "arm" : "linux"); }).catch(() => {});
+    }
+  } else if (os) {
+    pick(os);
   }
 </script>
 </body>
